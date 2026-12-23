@@ -1,8 +1,9 @@
+import { rememberedId, savePreference } from "./preference";
 import { spreadsheetId } from "./link";
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 const History = React.lazy(() => import("./History"));
-import { authorize, pick, configured } from "./auth";
+import { authorize, configured } from "./auth";
 import { readDatabase } from "./sheets";
 import { filter, type Database, type Reading } from "./model";
 import "./style.css";
@@ -143,6 +144,8 @@ function Dashboard({ db }: { db: Database }) {
   );
 }
 function App() {
+  const [saved, setSaved] = useState(rememberedId);
+  const [notice, setNotice] = useState("");
   const [db, setDb] = useState<Database>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -156,8 +159,9 @@ function App() {
     setBusy(false);
     setError("");
   }
-  async function connect(linkId?: string) {
+  async function connect(id: string, remember = false) {
     disconnect();
+    setNotice("");
     const controller = new AbortController();
     session.current = { controller };
     setBusy(true);
@@ -168,11 +172,16 @@ function App() {
         disconnect();
         setError("Session expired. Reconnect to continue.");
       }, ttl);
-      const id = linkId ?? (await pick(token));
-      if (id && !controller.signal.aborted) {
-        const data = await readDatabase(token, id, controller.signal);
-        if (!controller.signal.aborted) setDb(data);
-      } else if (!controller.signal.aborted) disconnect();
+      const data = await readDatabase(token, id, controller.signal);
+      if (controller.signal.aborted) return;
+      if (remember) {
+        if (savePreference(id)) setSaved(id);
+        else
+          setNotice(
+            "This browser could not remember the database. Paste the link again next time.",
+          );
+      }
+      setDb(data);
     } catch (e) {
       if (!controller.signal.aborted) {
         disconnect();
@@ -206,7 +215,10 @@ function App() {
         )}
       </header>
       {db ? (
-        <Dashboard db={db} />
+        <>
+          {notice && <p role="status">{notice}</p>}
+          <Dashboard db={db} />
+        </>
       ) : (
         <section className="welcome">
           <small>PERSONAL HEALTH RECORD</small>
@@ -215,46 +227,71 @@ function App() {
             Explore laboratory results, reference ranges and body composition
             trends from your Google Sheet.
           </p>
-          <button disabled={!configured || busy} onClick={() => connect()}>
-            {busy ? "Connecting…" : "Connect with Google"}
-          </button>
-          {configured && (
-            <details>
-              <summary>Picker blocked? Open with a Google Sheets link</summary>
-              <p>
-                Copy the link from your private spreadsheet. Keep its sharing
-                settings unchanged.
-              </p>
+          {configured &&
+            (saved ? (
+              <>
+                <p>This browser remembers your database. Sign in to load it.</p>
+                <button disabled={busy} onClick={() => void connect(saved)}>
+                  {busy ? "Connecting…" : "Connect with Google"}
+                </button>
+                <div>
+                  <button
+                    className="link"
+                    disabled={busy}
+                    onClick={() => {
+                      if (!savePreference())
+                        return setError(
+                          "Unable to forget the database. Clear site data in your browser settings.",
+                        );
+                      setSaved(undefined);
+                      setError("");
+                    }}
+                  >
+                    Forget database
+                  </button>
+                </div>
+              </>
+            ) : (
               <form
                 autoComplete="off"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  const field = event.currentTarget.querySelector("input")!;
-                  const id = spreadsheetId(field.value);
-                  field.value = "";
+                  const form = new FormData(event.currentTarget);
+                  const id = spreadsheetId(String(form.get("sheet")));
                   if (!id) {
                     setError(
-                      "Paste the full https://docs.google.com/spreadsheets/ link from your sheet.",
+                      "Paste a Google Sheets link starting with https://docs.google.com/spreadsheets/",
                     );
                     return;
                   }
-                  void connect(id);
+                  void connect(id, form.has("remember"));
                 }}
               >
                 <label>
                   Google Sheets link
                   <input
+                    name="sheet"
                     type="url"
+                    placeholder="https://docs.google.com/spreadsheets/…"
                     required
                     autoComplete="off"
                     spellCheck={false}
                     disabled={busy}
                   />
                 </label>
-                <button disabled={busy}>Open with Google</button>
+                <label className="remember">
+                  <input type="checkbox" name="remember" disabled={busy} />{" "}
+                  Remember this database
+                </label>
+                <small>
+                  On a private device, you can save just the spreadsheet ID in
+                  this browser. Disconnect to access the Forget database option.
+                </small>
+                <button disabled={busy}>
+                  {busy ? "Connecting…" : "Open with Google"}
+                </button>
               </form>
-            </details>
-          )}
+            ))}
           {!configured && (
             <p>
               Google access is not configured. Follow the setup guide in the

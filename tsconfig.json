@@ -6,7 +6,7 @@
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "types": ["vite/client", "google.accounts", "google.picker", "gapi"],
+    "types": ["vite/client", "google.accounts"],
     "allowImportingTsExtensions": true
   },
   "include": ["src"]

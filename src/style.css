@@ -179,3 +179,10 @@ mark {
 .welcome form input {
   min-width: 0;
 }
+.welcome form label.remember {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
