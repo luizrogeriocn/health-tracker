@@ -54,3 +54,9 @@ The Sheets request disables browser caching. The app keeps the OAuth access toke
 2. Open a pull request against main. The workflow installs from the lockfile, checks types, runs tests and builds. Merging to main or manually running the workflow on main publishes only dist. Missing settings block publication. Vite uses relative asset URLs for project paths.
 3. Open the deployment URL, normally https://luizrogeriocn.github.io/health-tracker/. Allow popups and authorize with a test account. Check Picker selection and cancellation, filters, profile isolation, pending rows, history, reference ranges, body metrics and disconnect on mobile and desktop. Use a private synthetic sheet with matching headers for acceptance testing.
 4. If sign-in fails, check the exact origin, audience and popup settings. For Picker failures check the key restrictions and project number. For read errors verify Sheets API access and worksheet names. Re-run the main workflow after changing variables. Revert a faulty release on main to redeploy the previous code.
+
+## If Google Picker displays a 403
+
+Reload Health Tracker to close the embedded error. Expand **Picker blocked? Open with a Google Sheets link**. Copy the private spreadsheet URL from Google Sheets, paste it in the app and choose **Open with Google**. Sign in with an account that can read the file. This path skips Picker and uses the same read-only Sheets authorization. The app extracts the ID locally and sends the Sheets request only to Google’s API. No sharing changes are needed.
+
+For Picker troubleshooting, check that the browser key belongs to the same project as the OAuth client, the Picker API is enabled and the allowed website referrers include the deployed origin. Try a browser with default privacy settings to isolate browser-specific blocking.
