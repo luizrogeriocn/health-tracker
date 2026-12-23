@@ -65,7 +65,12 @@ export default function History({ rows }: { rows: Reading[] }) {
               <b>
                 {r.result} {r.unit} {!r.verified && <mark>Unverified</mark>}
               </b>
-              <span>{r.reference}</span>
+              <span>
+                {r.reference}
+                {r.detail && (
+                  <small style={{ display: "block" }}>{r.detail}</small>
+                )}
+              </span>
             </div>
           ))}
       </details>
