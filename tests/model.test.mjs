@@ -153,3 +153,37 @@ test("invalid dates, orphan rows and schema mismatch", () => {
   assert.equal(decode(t).skipped, 1);
   assert.throws(() => decode([]), /headers/);
 });
+
+test("lab histories span methods and missing metadata but separate markers and units", () => {
+  const tables = fixture();
+  tables[2][2] = ["verified"];
+  const labs = tables[4];
+  const sample = (exam, marker, unit, specimen, method) => {
+    const row = [...labs[1]];
+    row[1] = exam;
+    row[2] = marker;
+    row[3] = "Glicose";
+    row[7] = unit;
+    row[16] = specimen;
+    row[17] = method;
+    return row;
+  };
+  labs.splice(
+    1,
+    labs.length - 1,
+    sample("b", "m", "u", "Serum", "Method B"),
+    sample("a", "m", "u", "", ""),
+    sample("a", "m", "u", "Serum", "Method A"),
+    sample("a", "other", "u", "Urine", "Method A"),
+    sample("a", "m", "v", "Serum", "Method A"),
+  );
+  const rows = filter(decode(tables).readings, "p", false, false);
+  const groups = Map.groupBy(rows, (r) => r.key);
+  assert.equal(groups.size, 3);
+  const history = groups.get(rows[0].key);
+  assert.deepEqual(
+    history.map((r) => r.detail),
+    ["", "Serum · Method A", "Serum · Method B"],
+  );
+  assert.equal(history.at(-1).day, "2024-01-02");
+});

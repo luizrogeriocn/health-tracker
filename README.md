@@ -41,7 +41,7 @@ Keep the original tabs, row-one headings and column order. See the schema array 
 
 Only rows with **verified** on both exam and result appear by default. Include unverified results to inspect pending entries. Date filters include both endpoints. Dates support native Sheets serials, YYYY-MM-DD and DD/MM/YYYY. Unmatched or incomplete results are counted and skipped.
 
-Charts show original measurements in observation order. Normalized values are a fallback when original values are missing. Different units, specimens, methods, devices and regions stay separate. Qualitative and inequality results remain in history. Gold marks indicate numeric reference limits in compatible units. Review source text for other ranges. The app provides no diagnosis.
+Charts show original measurements in observation order. Normalized values are a fallback when original values are missing. Each profile has one lab history per biomarker ID and unit. Specimen and method details appear with each entry when available. Body metrics remain separate by region, method and device. Qualitative and inequality results remain in history. Gold marks indicate numeric reference limits in compatible units. Review source text for other ranges. The app provides no diagnosis.
 
 The Sheets request disables browser caching. The app keeps the OAuth access token in memory for loading, with no refresh token or persistent storage. Disconnect, reload or session expiry clears the displayed data. Reconnect to refresh or switch files. To revoke the Google grant, remove the app from Google Account connections.
 

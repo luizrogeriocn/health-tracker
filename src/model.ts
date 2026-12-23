@@ -110,14 +110,21 @@ export function decode(tables: unknown[][][]) {
           unit,
           result,
           verified,
-          key: JSON.stringify([
-            id || name,
-            unit,
-            category,
-            clean(r.specimen),
-            clean(r.method),
-            clean(r.device),
-          ]),
+          // A lab's method and specimen notes may change or be missing over time.
+          key: JSON.stringify(
+            body
+              ? [
+                  "body",
+                  id || name,
+                  unit,
+                  category,
+                  clean(r.method),
+                  clean(r.device),
+                ]
+              : id
+                ? ["lab", id, unit]
+                : ["unmapped", name, unit, category, normalize(r.specimen)],
+          ),
           detail: [r.specimen, r.method, r.device]
             .map(clean)
             .filter(Boolean)
