@@ -25,13 +25,9 @@ jobs:
       - name: Build site
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
-          VITE_GOOGLE_API_KEY: ${{ vars.VITE_GOOGLE_API_KEY }}
-          VITE_GOOGLE_APP_ID: ${{ vars.VITE_GOOGLE_APP_ID }}
         run: |
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
             : "${VITE_GOOGLE_CLIENT_ID:?Missing OAuth client ID}"
-            : "${VITE_GOOGLE_API_KEY:?Missing browser API key}"
-            : "${VITE_GOOGLE_APP_ID:?Missing Google Cloud project number}"
           fi
           npm run build
       - uses: actions/upload-pages-artifact@v3

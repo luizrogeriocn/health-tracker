@@ -14,9 +14,7 @@
     "recharts": "^3.11.3"
   },
   "devDependencies": {
-    "@types/gapi": "^0.0.47",
     "@types/google.accounts": "^0.0.18",
-    "@types/google.picker": "^0.0.52",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "prettier": "^3.10.3",
