@@ -1,3 +1,4 @@
+import { spreadsheetId } from "./link";
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 const History = React.lazy(() => import("./History"));
@@ -155,7 +156,7 @@ function App() {
     setBusy(false);
     setError("");
   }
-  async function connect() {
+  async function connect(linkId?: string) {
     disconnect();
     const controller = new AbortController();
     session.current = { controller };
@@ -167,7 +168,7 @@ function App() {
         disconnect();
         setError("Session expired. Reconnect to continue.");
       }, ttl);
-      const id = await pick(token);
+      const id = linkId ?? (await pick(token));
       if (id && !controller.signal.aborted) {
         const data = await readDatabase(token, id, controller.signal);
         if (!controller.signal.aborted) setDb(data);
@@ -214,9 +215,46 @@ function App() {
             Explore laboratory results, reference ranges and body composition
             trends from your Google Sheet.
           </p>
-          <button disabled={!configured || busy} onClick={connect}>
+          <button disabled={!configured || busy} onClick={() => connect()}>
             {busy ? "Connecting…" : "Connect with Google"}
           </button>
+          {configured && (
+            <details>
+              <summary>Picker blocked? Open with a Google Sheets link</summary>
+              <p>
+                Copy the link from your private spreadsheet. Keep its sharing
+                settings unchanged.
+              </p>
+              <form
+                autoComplete="off"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const field = event.currentTarget.querySelector("input")!;
+                  const id = spreadsheetId(field.value);
+                  field.value = "";
+                  if (!id) {
+                    setError(
+                      "Paste the full https://docs.google.com/spreadsheets/ link from your sheet.",
+                    );
+                    return;
+                  }
+                  void connect(id);
+                }}
+              >
+                <label>
+                  Google Sheets link
+                  <input
+                    type="url"
+                    required
+                    autoComplete="off"
+                    spellCheck={false}
+                    disabled={busy}
+                  />
+                </label>
+                <button disabled={busy}>Open with Google</button>
+              </form>
+            </details>
+          )}
           {!configured && (
             <p>
               Google access is not configured. Follow the setup guide in the
@@ -226,8 +264,7 @@ function App() {
           {error && <p role="alert">{error}</p>}
           <p>
             <small>
-              Choose your database in Google Picker. Your results stay in this
-              tab and clear when you disconnect.
+              Your results stay in this tab and clear when you disconnect.
             </small>
           </p>
         </section>
